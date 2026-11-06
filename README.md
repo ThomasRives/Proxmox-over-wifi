@@ -297,27 +297,27 @@ iface wlp2s0 inet dhcp
 
 auto vmbr0
 iface vmbr0 inet static
-    address 10.10.10.1/24
+    address 10.10.10.193/26
     bridge-ports none
     bridge-stp off
     bridge-fd 0
     post-up echo 1 > /proc/sys/net/ipv4/ip_forward
 
-    # Map Internal 10.10.10.x to Home 192.168.1.200/26
-    post-up iptables -t nat -A POSTROUTING -s '10.10.10.0/24' -o wlp2s0 -j NETMAP --to '192.168.1.200/26'
-    post-up iptables -t nat -A PREROUTING -d '192.168.1.200/26' -j NETMAP --to '10.10.10.0/24'
-    post-up iptables -t nat -A OUTPUT -d '192.168.1.200/26' -j NETMAP --to '10.10.10.0/24'
-    post-up iptables -t nat -A POSTROUTING -s '10.10.10.0/24' -d '10.10.10.0/24' -j MASQUERADE
+    # Map Internal 10.10.10.192/26 to Home 192.168.1.192/26
+    post-up iptables -t nat -A POSTROUTING -s '10.10.10.192/26' -o wlp2s0 -j NETMAP --to '192.168.1.192/26'
+    post-up iptables -t nat -A PREROUTING -d '192.168.1.192/26' -j NETMAP --to '10.10.10.192/26'
+    post-up iptables -t nat -A OUTPUT -d '192.168.1.192/26' -j NETMAP --to '10.10.10.192/26'
+    post-up iptables -t nat -A POSTROUTING -s '10.10.10.192/26' -d '10.10.10.192/26' -j MASQUERADE
 
     # Handle ARP requests so the router sees the VMs
-    post-up ip route add local '192.168.1.200/26' dev wlp2s0
+    post-up ip route add local '192.168.1.192/26' dev wlp2s0
     post-up iptables -t raw -I PREROUTING -i fwbr+ -j CT --zone 1
 
-    post-down iptables -t nat -D POSTROUTING -s '10.10.10.0/24' -o wlp2s0 -j NETMAP --to '192.168.1.200/26'
-    post-down iptables -t nat -D PREROUTING -d '192.168.1.200/26' -j NETMAP --to '10.10.10.0/24'
-    post-down iptables -t nat -D OUTPUT -d '192.168.1.200/26' -j NETMAP --to '10.10.10.0/24'
-    post-down iptables -t nat -D POSTROUTING -s '10.10.10.0/24' -d '10.10.10.0/24' -j MASQUERADE
-    post-down ip route del local '192.168.1.200/26' dev wlp2s0
+    post-down iptables -t nat -D POSTROUTING -s '10.10.10.192/26' -o wlp2s0 -j NETMAP --to '192.168.1.192/26'
+    post-down iptables -t nat -D PREROUTING -d '192.168.1.192/26' -j NETMAP --to '10.10.10.192/26'
+    post-down iptables -t nat -D OUTPUT -d '192.168.1.192/26' -j NETMAP --to '10.10.10.192/26'
+    post-down iptables -t nat -D POSTROUTING -s '10.10.10.192/26' -d '10.10.10.192/26' -j MASQUERADE
+    post-down ip route del local '192.168.1.192/26' dev wlp2s0
     post-down iptables -t raw -D PREROUTING -i fwbr+ -j CT --zone 1
 ```
 
@@ -347,7 +347,7 @@ Verify ip_forward is enabled: `cat /proc/sys/net/ipv4/ip_forward` (should be `1`
 
 - [hotswapster](https://github.com/hotswapster) for spoting an issue with the interfaces file permissions !
 - [confusedcatgirl](https://github.com/confusedcatgirl) for spoting an error in the setup of Proxmox host IP in vmbr0 !
-- [ben-ba](https://github.com/ben-ba) for spoting a duplicate config
+- [ben-ba](https://github.com/ben-ba) for spoting a duplicate config / an issue with netmask
 
 # Final disclaimer
 
