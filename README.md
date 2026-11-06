@@ -248,7 +248,7 @@ Reserve a block of IPs for Proxmox VMs (ex: 192.168.1.200 to 192.168.1.255).
 
 ### Configure Proxmox for NETMAP
 
-We will map an internal subnet (10.10.1.0/24) to your reserved home subnet (192.168.1.200/26).
+We will map an internal subnet (10.10.1.192/26) to your reserved home subnet (192.168.1.192/26).
 
 Edit `/etc/network/interfaces`:
 
